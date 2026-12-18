@@ -1,0 +1,28 @@
+# Binarios de firmware: no se versionan (solo sus hashes en firmware/checksums)
+firmware/original/*
+firmware/extracted/*
+firmware/modified/*
+!firmware/**/.gitkeep
+*.img
+*.bin
+*.zip
+
+# Reportes pueden contener MAC/serie: revisar antes de commitear
+diagnostics/reports/*
+!diagnostics/reports/.gitkeep
+
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+!assets/*.mp4
+.secrets/
+
+# Capturas de pantalla de diagnostico (pueden mostrar datos del equipo)
+diagnostics/*.png
+# APKs de terceros (se documenta la fuente y el hash en el CHANGELOG)
+experiments/applications/apks/
+experiments/launcher/apks/
+
+# APK compilado (lleva el nombre de paquete real de la unidad)
+experiments/auxhome/*.apk

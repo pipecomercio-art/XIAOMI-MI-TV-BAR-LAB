@@ -1,0 +1,23 @@
+# DEBLOAT-01 (2026-12-17) - pm disable-user, reversible
+com.xiaomi.smarthome.tv
+com.kuyun.common.androidtv
+com.xiaomi.mitv.kuyun.acr
+com.xiaomi.devicereport
+com.xiaomi.mitv.osstatistic
+com.xiaomi.statistic
+com.miui.tv.analytics
+com.miui.systemAdSolution
+com.xiaomi.mitv.tvpush.tvpushservice
+com.mitv.gallery
+com.xiaomi.tv.appupgrade
+com.xiaomi.mitv.upgrade
+com.xiaomi.voicecontrol
+com.sohuott.tv.vod.xiaomi
+com.jiajia.yundonghui.mitv
+com.xiaomi.mitv.shop
+com.mitv.shoplugin
+com.xiaomi.mitv.calendar
+com.xiaomi.mitv.handbook
+com.xiaomi.mitv.handbook.zh.cn
+com.baidu.tv.download
+com.mitv.tvhome

@@ -1,0 +1,19 @@
+Contexto: proyecto MI-TV-BAR-LAB en <repo>. Barra Xiaomi Mi TV Bar MDZ-18-DA (MiTV3 inception, MStar 6A928, Android 5.1.1, root KingRoot) en 192.168.1.50:5555 por ADB Wi-Fi. Tele Samsung The Frame 2021 en 192.168.1.60. Audio: Samsung salida Optica PCM -> DAC -> RCA -> AV in de la barra en modo Aux, parlantes 自带音响. El Mi Port de la barra esta conectado al HDMI 3 eARC del Samsung para HDMI-CEC.
+
+Objetivo: que el control remoto del Samsung maneje el volumen de la barra de forma permanente, tambien despues de reiniciar la barra.
+
+Estado verificado hoy:
+1. experiments/cecbar/cecbar.c es un impostor CEC que escribe directo a los registros CEC del MStar via /dev/mem (RIU fisico 0x1F000000, banco 0x0600, offset byte = (a<<1)-(a&1) con a=banco+reg). Se pone direccion logica 5 (Audio System), enmascara interrupciones 0x1126=0x1f, anuncia 0x84, 0x87, 0x72 y 0xC0, responde 0x7D, 0x71, 0xC3, 0x83, 0x46, 0x8F, 0x9F, 0x8C, 0xA4, ignora Standby 0x36, y traduce User Control Pressed 0x44 (0x41 vol+, 0x42 vol-, 0x43 mute) a teclas Linux en el dispositivo de entrada cuyo nombre contiene IR Receiver (event1). Cada toque inyecta 3 pasos (argumento 3). Uso: cecbar segundos PA pasos, 0 = siempre.
+2. Funciona: el Samsung reconoce un Receptor HDMI y el volumen STREAM_MUSIC speaker subio de 26 a 50 con el control del Samsung. Inyectar en event4 (Keypad) NO funciona; event1 si.
+3. Binario compilado con: python3 -m ziglang cc -target arm-linux-musleabi -mcpu=cortex_a7 -static -O2 -s. Se instala en /data/local/tmp/cecbar con chmod 755 y corre como root via su -c.
+4. La app experiments/auxhome (paquete cl.mitvbar.auxhome, ParlanteAux v1.1, es el Home) llama CecStart.ensure() en cada apertura y desde BootReceiver a los 8 s del arranque: su -c "ps | grep -q '[c]ecbar' || /data/local/tmp/cecbar 0 0x3000 3 > /data/local/tmp/cecbar.log 2>&1 &". KingRoot ya tiene el permiso root recordado para la app.
+5. Pendiente: tras reiniciar la barra, ADB quedo cerrado (Connection refused, problema conocido; se arregla apagando y prendiendo Depuracion ADB en Cuenta y seguridad) y el usuario reporta que el volumen no sube. No se ha verificado si cecbar arranco en el boot.
+
+Tareas:
+1. Conectar ADB y revisar: su -c ps | grep cecbar, su -c cat /data/local/tmp/cecbar.log, dumpsys window | grep mCurrentFocus, logcat del BootReceiver.
+2. Si cecbar no arranco en el boot, hacerlo robusto: reintentar en BootReceiver cada 10 s hasta 2 minutos, o usar un servicio en primer plano, y que AuxHome lo relance. Si su al arranque falla, evaluar un script de inicio de KingRoot o init.d solo si no requiere tocar particiones.
+3. Que la barra no se duerma por CEC: confirmar que cecbar ignora 0x36 y que tvos no recupera la direccion 3.
+4. Verificar con el control del Samsung que el volumen cambia (dumpsys audio, STREAM_MUSIC speaker, maximo 50).
+5. Documentar en CHANGELOG.md los cambios y como revertir: matar cecbar, restaurar 0x1126=0x1e y direccion logica 3 (cecbar con segundos mayores que 0 lo hace al salir), reinstalar ParlanteAux v1.0 o deshabilitar CecStart.
+
+Reglas: no flashear ni modificar particiones; respaldar antes de cambiar algo; no borrar archivos del PC; no publicar MAC, numero de serie, token del Samsung ni la clave del keystore (carpeta .secrets); en los dialogos de instalacion de Xiaomi no marcar Apply to all; en el aviso de Google Play Protect elegir Rechazar; no tocar nada de HDCP.
